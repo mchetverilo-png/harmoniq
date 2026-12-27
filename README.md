@@ -41,4 +41,24 @@ docs/       технології і рішення
 
 ## Запуск
 
-Інструкцію додам разом із каркасом frontend і backend.
+Потрібен Node.js 24.
+
+### Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run start:dev
+```
+
+У `.env` заповни `FRONTEND_URL`, локально це `http://localhost:5173`. `PORT` можна лишити порожнім, тоді буде 3000. Якщо чогось бракує, сервер не запуститься і напише, чого саме.
+
+- API: http://localhost:3000/api
+- Swagger: http://localhost:3000/api/docs
+
+Перевірки: `npm run lint`, `npm test`, `npm run build`.
+
+### Frontend
+
+Інструкцію додам разом із каркасом frontend.

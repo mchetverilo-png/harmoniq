@@ -1,0 +1,43 @@
+import { plainToInstance, Transform, Type } from 'class-transformer';
+import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+
+export class Env {
+  @Type(() => Number)
+  @IsInt({ message: 'PORT must be a whole number' })
+  @Min(1, { message: 'PORT must be between 1 and 65535' })
+  @Max(65535, { message: 'PORT must be between 1 and 65535' })
+  PORT: number = 3000;
+
+  // браузер надсилає origin без слеша в кінці, тому зайве відрізаємо
+  @Transform(({ value }) =>
+    typeof value === 'string' && URL.canParse(value)
+      ? new URL(value).origin
+      : value,
+  )
+  @IsUrl(
+    {
+      protocols: ['http', 'https'],
+      require_protocol: true,
+      require_tld: false,
+    },
+    { message: 'FRONTEND_URL is required, for example http://localhost:5173' },
+  )
+  FRONTEND_URL: string;
+}
+
+export function validateEnv(raw: Record<string, unknown>): Env {
+  // порожній рядок у .env - це те саме, що змінної немає
+  const filled = Object.fromEntries(
+    Object.entries(raw).filter(([, value]) => value !== ''),
+  );
+  const env = plainToInstance(Env, filled, { exposeDefaultValues: true });
+  const errors = validateSync(env);
+
+  if (errors.length > 0) {
+    const lines = errors.map(
+      (error) => `- ${Object.values(error.constraints ?? {})[0]}`,
+    );
+    throw new Error(`Check the .env file:\n${lines.join('\n')}`);
+  }
+  return env;
+}
