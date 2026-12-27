@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ArticlesModule } from './articles/articles.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { SessionsModule } from './auth/sessions.module.js';
 import { validateEnv } from './config/env.js';
@@ -22,6 +23,7 @@ import { UsersModule } from './users/users.module.js';
     SessionsModule,
     AuthModule,
     UsersModule,
+    ArticlesModule,
   ],
   controllers: [HealthController],
 })
