@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v5
+
+      # поки в папці немає package.json, перевіряти нічого
+      - name: Чи є що перевіряти
+        id: app
+        run: |
+          if [ -f "${{ matrix.app }}/package.json" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v5
+        if: steps.app.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+
+      - name: Lint, тести, збірка
+        if: steps.app.outputs.ready == 'true'
+        working-directory: ${{ matrix.app }}
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
