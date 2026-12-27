@@ -59,10 +59,11 @@ FRONTEND_URL=http://localhost:5173
 DATABASE_URL=postgres://postgres:postgres@localhost:5433/harmoniq
 ```
 
-Потім створи таблиці й запускай:
+Потім створи таблиці, наповни їх тестовими даними й запускай:
 
 ```bash
 npm run migration:run
+npm run seed
 npm run start:dev
 ```
 

@@ -15,7 +15,11 @@ export default defineConfig({
     include: ['test/**/*.spec.ts'],
     coverage: {
       include: ['src/**/*.ts'],
-      exclude: ['src/main.ts', 'src/database/data-source.ts'],
+      exclude: [
+        'src/main.ts',
+        'src/database/data-source.ts',
+        'src/database/seed/run.ts',
+      ],
     },
   },
 });
