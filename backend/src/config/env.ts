@@ -29,6 +29,11 @@ export class Env {
       'DATABASE_URL is required, for example postgres://user:password@localhost:5432/harmoniq',
   })
   DATABASE_URL: string;
+
+  @Type(() => Number)
+  @IsInt({ message: 'SESSION_TTL_DAYS must be a whole number of days' })
+  @Min(1, { message: 'SESSION_TTL_DAYS must be at least 1' })
+  SESSION_TTL_DAYS: number = 30;
 }
 
 export function validateEnv(raw: Record<string, unknown>): Env {
