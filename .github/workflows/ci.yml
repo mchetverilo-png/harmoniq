@@ -20,6 +20,18 @@ jobs:
       fail-fast: false
       matrix:
         app: [backend, frontend]
+    # потрібна тестам backend
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v5
 
