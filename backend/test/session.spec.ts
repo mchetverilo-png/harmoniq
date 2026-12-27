@@ -1,12 +1,11 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { createTestApp } from './support/app.js';
 import { registerUser } from './support/users.js';
 
 describe('Сесія', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
   let cookie: string;
 
   const me = (value = cookie) =>

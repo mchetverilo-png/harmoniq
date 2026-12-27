@@ -1,5 +1,14 @@
 import { plainToInstance, Transform, Type } from 'class-transformer';
-import { IsInt, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsUrl,
+  Matches,
+  Max,
+  Min,
+  ValidateIf,
+  validateSync,
+} from 'class-validator';
 
 export class Env {
   @Type(() => Number)
@@ -34,6 +43,13 @@ export class Env {
   @IsInt({ message: 'SESSION_TTL_DAYS must be a whole number of days' })
   @Min(1, { message: 'SESSION_TTL_DAYS must be at least 1' })
   SESSION_TTL_DAYS: number = 30;
+
+  // локально фото лягають у папку uploads, на справжньому сайті так не можна
+  @ValidateIf((env: Env) => String(env.FRONTEND_URL).startsWith('https:'))
+  @IsNotEmpty({
+    message: 'BLOB_READ_WRITE_TOKEN is required when the site works over https',
+  })
+  BLOB_READ_WRITE_TOKEN?: string;
 }
 
 export function validateEnv(raw: Record<string, unknown>): Env {

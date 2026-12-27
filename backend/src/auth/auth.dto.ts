@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
+import { IsEmail, IsEmpty, IsString, Length, MaxLength } from 'class-validator';
 import { CleanText } from '../common/clean-text.decorator.js';
 
 export class LoginDto {
@@ -24,4 +24,13 @@ export class RegisterDto extends LoginDto {
   @Length(2, 32, { message: 'Name must be 2-32 characters' })
   @IsString({ message: 'Name must be 2-32 characters' })
   name: string;
+
+  // сам файл приходить окремо, тут лише опис для Swagger
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'binary',
+    description: 'JPEG, PNG or WebP, up to 1 MB',
+  })
+  @IsEmpty({ message: 'Send the avatar as a file' })
+  avatar?: unknown;
 }

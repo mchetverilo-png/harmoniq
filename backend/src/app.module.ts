@@ -7,6 +7,7 @@ import { validateEnv } from './config/env.js';
 import type { Env } from './config/env.js';
 import { databaseOptions } from './database/options.js';
 import { HealthController } from './health/health.controller.js';
+import { PhotosModule } from './photos/photos.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { UsersModule } from './users/users.module.js';
       useFactory: (config: ConfigService<Env, true>) =>
         databaseOptions(config.get('DATABASE_URL', { infer: true })),
     }),
+    PhotosModule,
     SessionsModule,
     AuthModule,
     UsersModule,

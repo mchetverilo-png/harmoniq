@@ -1,6 +1,5 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { Session } from '../src/auth/session.entity.js';
 import { User } from '../src/users/user.entity.js';
@@ -13,7 +12,7 @@ const anna = {
 };
 
 describe('Реєстрація і логін', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
   let db: DataSource;
 
   const post = (path: string, body: object) =>

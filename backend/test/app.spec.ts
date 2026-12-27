@@ -1,9 +1,8 @@
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Type } from 'class-transformer';
 import { IsEmail, IsString, ValidateNested } from 'class-validator';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { createTestApp } from './support/app.js';
 
 class AuthorDto {
@@ -37,7 +36,7 @@ class SampleController {
 class SampleModule {}
 
 describe('API', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
 
   beforeAll(async () => {
     app = await createTestApp([SampleModule]);
