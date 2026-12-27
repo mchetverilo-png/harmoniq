@@ -17,6 +17,7 @@ describe('validateEnv', () => {
     const env = validateEnv({
       PORT: '4000',
       FRONTEND_URL: 'https://harmoniq.example/',
+      BLOB_READ_WRITE_TOKEN: 'token',
     });
     expect(env.PORT).toBe(4000);
     expect(env.FRONTEND_URL).toBe('https://harmoniq.example');
@@ -33,6 +34,12 @@ describe('validateEnv', () => {
     expect(() =>
       validateEnv({ FRONTEND_URL: 'http://localhost:5173', DATABASE_URL: '' }),
     ).toThrow(/DATABASE_URL is required/);
+  });
+
+  it('на https вимагає токен для фото', () => {
+    expect(() =>
+      validateEnv({ FRONTEND_URL: 'https://harmoniq.example' }),
+    ).toThrow(/BLOB_READ_WRITE_TOKEN is required/);
   });
 
   it.each(['abc', '0', '70000'])('не приймає порт %s', (PORT) => {

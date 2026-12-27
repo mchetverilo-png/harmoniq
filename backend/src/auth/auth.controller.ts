@@ -8,6 +8,8 @@ import {
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { ApiErrors } from '../common/api-errors.decorator.js';
+import { PhotoForm, UploadedPhoto } from '../photos/photo-upload.js';
+import type { Photo } from '../photos/photo.js';
 import { CurrentUserDto, toCurrentUser } from '../users/user.dto.js';
 import type { User } from '../users/user.entity.js';
 import { LoginDto, RegisterDto } from './auth.dto.js';
@@ -25,6 +27,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @PhotoForm('avatar')
   @ApiOperation({ summary: 'Create an account and log in' })
   @ApiCreatedResponse({
     type: CurrentUserDto,
@@ -33,9 +36,10 @@ export class AuthController {
   @ApiErrors({ 400: 'Wrong data', 409: 'The email is already registered' })
   async register(
     @Body() dto: RegisterDto,
+    @UploadedPhoto('avatar') avatar: Photo | undefined,
     @Res({ passthrough: true }) response: Response,
   ) {
-    return this.start(await this.auth.register(dto), response);
+    return this.start(await this.auth.register(dto, avatar), response);
   }
 
   @Post('login')

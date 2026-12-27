@@ -1,9 +1,8 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 
 /** Реєструє людину і повертає її id та cookie для запитів від її імені. */
-export async function registerUser(app: INestApplication<App>, name: string) {
+export async function registerUser(app: NestExpressApplication, name: string) {
   const { body, headers } = await request(app.getHttpServer())
     .post('/api/auth/register')
     .send({

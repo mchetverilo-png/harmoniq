@@ -14,7 +14,9 @@ export class UsersService {
     return this.users.findOneBy({ email });
   }
 
-  async create(data: Pick<User, 'name' | 'email' | 'passwordHash'>) {
+  async create(
+    data: Pick<User, 'name' | 'email' | 'passwordHash' | 'avatarUrl'>,
+  ) {
     try {
       return await this.users.save(this.users.create(data));
     } catch (error) {
