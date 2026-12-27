@@ -22,4 +22,8 @@ export class SessionCookie {
   set(response: Response, token: string, expires: Date) {
     response.cookie(SESSION_COOKIE, token, { ...this.options, expires });
   }
+
+  clear(response: Response) {
+    response.clearCookie(SESSION_COOKIE, this.options);
+  }
 }

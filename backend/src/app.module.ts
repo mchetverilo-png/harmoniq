@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
+import { SessionsModule } from './auth/sessions.module.js';
 import { validateEnv } from './config/env.js';
 import type { Env } from './config/env.js';
 import { databaseOptions } from './database/options.js';
 import { HealthController } from './health/health.controller.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -15,7 +17,9 @@ import { HealthController } from './health/health.controller.js';
       useFactory: (config: ConfigService<Env, true>) =>
         databaseOptions(config.get('DATABASE_URL', { infer: true })),
     }),
+    SessionsModule,
     AuthModule,
+    UsersModule,
   ],
   controllers: [HealthController],
 })

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThan, Repository } from 'typeorm';
+import { LessThan, MoreThan, Repository } from 'typeorm';
 import type { Env } from '../config/env.js';
 import { Session } from './session.entity.js';
 
@@ -28,5 +28,17 @@ export class SessionsService {
       expiresAt,
     });
     return { token, expiresAt };
+  }
+
+  async findUser(token: string) {
+    const session = await this.sessions.findOne({
+      where: { tokenHash: hashToken(token), expiresAt: MoreThan(new Date()) },
+      relations: { user: true },
+    });
+    return session?.user ?? null;
+  }
+
+  async remove(token: string) {
+    await this.sessions.delete({ tokenHash: hashToken(token) });
   }
 }
