@@ -1,5 +1,13 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import {
+  IsEmpty,
+  IsIn,
+  IsISO8601,
+  IsString,
+  Length,
+  Matches,
+} from 'class-validator';
+import { CleanText } from '../common/clean-text.decorator.js';
 import { PageDto, PageQueryDto } from '../common/page.dto.js';
 import { PublicUserDto, toPublicUser } from '../users/user.dto.js';
 import type { Article } from './article.entity.js';
@@ -68,6 +76,41 @@ export class ArticlesPageDto extends PageDto<ArticleCardDto> {
   @ApiProperty({ type: [ArticleCardDto] })
   items: ArticleCardDto[];
 }
+
+const DATE_MESSAGE = 'Date must be a real date in the format yyyy-mm-dd';
+
+export class CreateArticleDto {
+  @ApiProperty({ minLength: 3, maxLength: 48 })
+  @CleanText()
+  @Length(3, 48, { message: 'Title must be 3-48 characters' })
+  @IsString({ message: 'Title must be 3-48 characters' })
+  title: string;
+
+  @ApiProperty({ minLength: 100, maxLength: 4000 })
+  @CleanText()
+  @Length(100, 4000, { message: 'Text must be 100-4000 characters' })
+  @IsString({ message: 'Text must be 100-4000 characters' })
+  text: string;
+
+  @ApiProperty({ format: 'date', example: '2026-12-27' })
+  @IsISO8601({ strict: true }, { message: DATE_MESSAGE })
+  @Matches(/^[12]\d{3}-\d{2}-\d{2}$/, { message: DATE_MESSAGE })
+  publishedOn: string;
+
+  // сам файл приходить окремо, тут лише опис для Swagger
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    description: 'JPEG, PNG or WebP, up to 1 MB',
+  })
+  @IsEmpty({ message: 'Send the photo as a file' })
+  photo?: unknown;
+}
+
+// можна не передати поле, але не можна передати null
+export class UpdateArticleDto extends PartialType(CreateArticleDto, {
+  skipNullProperties: false,
+}) {}
 
 const EXCERPT_LENGTH = 160;
 
