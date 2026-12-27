@@ -23,6 +23,7 @@ import { IdParam } from '../common/id-param.decorator.js';
 import { PhotoForm, UploadedPhoto } from '../photos/photo-upload.js';
 import type { Photo } from '../photos/photo.js';
 import { User } from '../users/user.entity.js';
+import { UsersService } from '../users/users.service.js';
 import {
   ArticleCardDto,
   ArticleDto,
@@ -39,7 +40,10 @@ import { ArticlesService } from './articles.service.js';
 @ApiTags('articles')
 @Controller()
 export class ArticlesController {
-  constructor(private readonly articles: ArticlesService) {}
+  constructor(
+    private readonly articles: ArticlesService,
+    private readonly users: UsersService,
+  ) {}
 
   @Get('categories')
   @ApiOperation({ summary: 'Article categories for the filter' })
@@ -54,6 +58,16 @@ export class ArticlesController {
   @ApiErrors({ 400: 'Wrong query parameters' })
   list(@Query() query: ArticlesQueryDto) {
     return this.articles.list(query);
+  }
+
+  @Get('users/:id/articles')
+  @ApiOperation({ summary: 'Articles of one author, page by page' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: ArticlesPageDto })
+  @ApiErrors({ 400: 'Wrong query parameters', 404: 'No such author' })
+  async listByAuthor(@IdParam() id: string, @Query() query: ArticlesQueryDto) {
+    await this.users.findAuthor(id);
+    return this.articles.list(query, id);
   }
 
   @Get('articles/:id')
