@@ -24,11 +24,16 @@ export class ArticlesService {
     private readonly photos: PhotoStorage,
   ) {}
 
-  async list({ page, limit, category, sort }: ArticlesQueryDto) {
+  async list(
+    { page, limit, category, sort }: ArticlesQueryDto,
+    authorId?: string,
+  ) {
     const direction = sort === 'newest' ? 'DESC' : 'ASC';
     const query = this.articles
       .createQueryBuilder('article')
       .innerJoinAndSelect('article.author', 'author');
+
+    if (authorId) query.where({ authorId });
 
     if (category === 'popular') {
       query

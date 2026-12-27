@@ -1,4 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, Max, Min } from 'class-validator';
+import { PageDto, PageQueryDto } from '../common/page.dto.js';
 import type { User } from './user.entity.js';
 
 /** Те, що про людину бачать усі. */
@@ -11,6 +14,33 @@ export class PublicUserDto {
 
   @ApiProperty({ type: String, nullable: true })
   avatarUrl: string | null;
+}
+
+export class AuthorDto extends PublicUserDto {
+  @ApiProperty({ example: 5 })
+  articlesCount: number;
+}
+
+export class AuthorsPageDto extends PageDto<AuthorDto> {
+  @ApiProperty({ type: [AuthorDto] })
+  items: AuthorDto[];
+}
+
+export class AuthorsQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 20 })
+  @Type(() => Number)
+  @Max(50)
+  @Min(1)
+  @IsInt()
+  override limit: number = 20;
+
+  @ApiPropertyOptional({
+    enum: ['name', 'popular'],
+    default: 'name',
+    description: 'popular: authors whose articles are saved most often',
+  })
+  @IsIn(['name', 'popular'])
+  sort: 'name' | 'popular' = 'name';
 }
 
 /** Те, що людина бачить про себе. */
