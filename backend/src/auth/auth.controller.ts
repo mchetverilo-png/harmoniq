@@ -1,17 +1,18 @@
-import { Body, Controller, HttpCode, Post, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
 import {
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ApiErrors } from '../common/api-errors.decorator.js';
 import { CurrentUserDto, toCurrentUser } from '../users/user.dto.js';
 import type { User } from '../users/user.entity.js';
 import { LoginDto, RegisterDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
-import { SessionCookie } from './session-cookie.js';
+import { SESSION_COOKIE, SessionCookie } from './session-cookie.js';
 import { SessionsService } from './sessions.service.js';
 
 @ApiTags('auth')
@@ -50,6 +51,20 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     return this.start(await this.auth.login(dto), response);
+  }
+
+  // працює і зі старою сесією: вийти має вдаватися завжди
+  @Post('logout')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Log out and end the session' })
+  @ApiNoContentResponse({ description: 'The session no longer works' })
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const token: unknown = request.cookies[SESSION_COOKIE];
+    if (typeof token === 'string') await this.sessions.remove(token);
+    this.cookie.clear(response);
   }
 
   private async start(user: User, response: Response) {
