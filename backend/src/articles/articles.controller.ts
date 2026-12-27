@@ -1,12 +1,28 @@
-import { Controller, Get, Query } from '@nestjs/common';
 import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+import { Private } from '../auth/private.decorator.js';
+import { CurrentUser } from '../auth/session.guard.js';
 import { ApiErrors } from '../common/api-errors.decorator.js';
 import { IdParam } from '../common/id-param.decorator.js';
+import { PhotoForm, UploadedPhoto } from '../photos/photo-upload.js';
+import type { Photo } from '../photos/photo.js';
+import { User } from '../users/user.entity.js';
 import {
   ArticleCardDto,
   ArticleDto,
@@ -14,7 +30,9 @@ import {
   ArticlesQueryDto,
   categories,
   CategoryDto,
+  CreateArticleDto,
   toArticle,
+  UpdateArticleDto,
 } from './article.dto.js';
 import { ArticlesService } from './articles.service.js';
 
@@ -54,5 +72,50 @@ export class ArticlesController {
   @ApiErrors({ 404: 'Wrong id' })
   recommended(@IdParam() id: string) {
     return this.articles.recommended(id);
+  }
+
+  @Post('articles')
+  @Private()
+  @PhotoForm('photo')
+  @ApiOperation({ summary: 'Publish an article' })
+  @ApiCreatedResponse({ type: ArticleDto })
+  @ApiErrors({ 400: 'Wrong data' })
+  async create(
+    @Body() dto: CreateArticleDto,
+    @UploadedPhoto('photo', { required: true }) photo: Photo,
+    @CurrentUser() user: User,
+  ) {
+    return toArticle(await this.articles.create(dto, photo, user));
+  }
+
+  @Patch('articles/:id')
+  @Private()
+  @PhotoForm('photo')
+  @ApiOperation({ summary: 'Change your article, only the given fields' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: ArticleDto })
+  @ApiErrors({
+    400: 'Wrong data',
+    403: 'Not your article',
+    404: 'No such article',
+  })
+  async update(
+    @IdParam() id: string,
+    @Body() dto: UpdateArticleDto,
+    @UploadedPhoto('photo') photo: Photo | undefined,
+    @CurrentUser() user: User,
+  ) {
+    return toArticle(await this.articles.update(id, dto, photo, user));
+  }
+
+  @Delete('articles/:id')
+  @Private()
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete your article together with its photo' })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiNoContentResponse({ description: 'Deleted' })
+  @ApiErrors({ 403: 'Not your article', 404: 'No such article' })
+  remove(@IdParam() id: string, @CurrentUser() user: User) {
+    return this.articles.remove(id, user);
   }
 }
