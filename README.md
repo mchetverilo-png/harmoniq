@@ -41,7 +41,7 @@ docs/       технології і рішення
 
 ## Запуск
 
-Потрібен Node.js 24.
+Потрібні Node.js 24 і Docker, у ньому працює локальна база.
 
 ### Backend
 
@@ -49,15 +49,29 @@ docs/       технології і рішення
 cd backend
 npm install
 cp .env.example .env
+docker compose up -d
+```
+
+У `.env` заповни:
+
+```
+FRONTEND_URL=http://localhost:5173
+DATABASE_URL=postgres://postgres:postgres@localhost:5433/harmoniq
+```
+
+Потім створи таблиці й запускай:
+
+```bash
+npm run migration:run
 npm run start:dev
 ```
 
-У `.env` заповни `FRONTEND_URL`, локально це `http://localhost:5173`. `PORT` можна лишити порожнім, тоді буде 3000. Якщо чогось бракує, сервер не запуститься і напише, чого саме.
+`PORT` можна лишити порожнім, тоді буде 3000. Якщо чогось бракує, сервер не запуститься і напише, чого саме.
 
 - API: http://localhost:3000/api
 - Swagger: http://localhost:3000/api/docs
 
-Перевірки: `npm run lint`, `npm test`, `npm run build`.
+Перевірки: `npm run lint`, `npm test`, `npm run build`. Тести створюють собі окрему базу `harmoniq_test`, твої дані вони не чіпають.
 
 ### Frontend
 

@@ -1,12 +1,10 @@
 import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { Type } from 'class-transformer';
 import { IsEmail, IsString, ValidateNested } from 'class-validator';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-
-const FRONTEND_URL = 'http://localhost:5173';
+import { createTestApp } from './support/app.js';
 
 class AuthorDto {
   @IsString()
@@ -42,22 +40,10 @@ describe('API', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    vi.stubEnv('FRONTEND_URL', FRONTEND_URL);
-    const { AppModule } = await import('../src/app.module.js');
-    const { setupApp } = await import('../src/app.setup.js');
-    const moduleRef = await Test.createTestingModule({
-      imports: [AppModule, SampleModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication({ logger: false });
-    setupApp(app);
-    await app.init();
+    app = await createTestApp([SampleModule]);
   });
 
-  afterAll(async () => {
-    await app?.close();
-    vi.unstubAllEnvs();
-  });
+  afterAll(() => app?.close());
 
   it('GET /api/health відповідає ok', async () => {
     await request(app.getHttpServer())
@@ -80,7 +66,9 @@ describe('API', () => {
     const { headers } = await request(app.getHttpServer())
       .get('/api/health')
       .set('Origin', 'https://other.example');
-    expect(headers['access-control-allow-origin']).toBe(FRONTEND_URL);
+    expect(headers['access-control-allow-origin']).toBe(
+      'http://localhost:5173',
+    );
     expect(headers['access-control-allow-credentials']).toBe('true');
   });
 

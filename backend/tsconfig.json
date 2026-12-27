@@ -10,6 +10,8 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": ".",

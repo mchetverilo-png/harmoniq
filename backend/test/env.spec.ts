@@ -1,4 +1,8 @@
-import { validateEnv } from '../src/config/env.js';
+import { validateEnv as validate } from '../src/config/env.js';
+
+const DATABASE_URL = 'postgres://user:password@localhost:5432/harmoniq';
+const validateEnv = (raw: Record<string, unknown>) =>
+  validate({ DATABASE_URL, ...raw });
 
 describe('validateEnv', () => {
   it('бере порт 3000, якщо його не вказали', () => {
@@ -24,6 +28,12 @@ describe('validateEnv', () => {
       expect(() => validateEnv(raw)).toThrow(/FRONTEND_URL is required/);
     },
   );
+
+  it('називає DATABASE_URL, коли її немає', () => {
+    expect(() =>
+      validateEnv({ FRONTEND_URL: 'http://localhost:5173', DATABASE_URL: '' }),
+    ).toThrow(/DATABASE_URL is required/);
+  });
 
   it.each(['abc', '0', '70000'])('не приймає порт %s', (PORT) => {
     expect(() =>

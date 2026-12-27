@@ -1,5 +1,5 @@
 import { plainToInstance, Transform, Type } from 'class-transformer';
-import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import { IsInt, IsUrl, Matches, Max, Min, validateSync } from 'class-validator';
 
 export class Env {
   @Type(() => Number)
@@ -23,6 +23,12 @@ export class Env {
     { message: 'FRONTEND_URL is required, for example http://localhost:5173' },
   )
   FRONTEND_URL: string;
+
+  @Matches(/^postgres(ql)?:\/\/\S+$/, {
+    message:
+      'DATABASE_URL is required, for example postgres://user:password@localhost:5432/harmoniq',
+  })
+  DATABASE_URL: string;
 }
 
 export function validateEnv(raw: Record<string, unknown>): Env {
