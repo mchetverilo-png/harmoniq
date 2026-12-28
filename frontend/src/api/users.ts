@@ -1,6 +1,6 @@
 import type { User } from '../stores/user';
 import { request } from './http';
-import type { Author, Page } from './types';
+import type { ArticleCard, Author, Page } from './types';
 
 export const getCurrentUser = (signal?: AbortSignal) =>
   request<User>('/users/me', { signal });
@@ -16,5 +16,17 @@ export const getAuthors = (
   signal?: AbortSignal,
 ) =>
   request<Page<Author>>(`/users?page=${page}&limit=${limit}&sort=${sort}`, {
+    signal,
+  });
+
+export const getAuthor = (id: string, signal?: AbortSignal) =>
+  request<Author>(`/users/${id}`, { signal });
+
+export const getAuthorArticles = (
+  id: string,
+  page: number,
+  signal?: AbortSignal,
+) =>
+  request<Page<ArticleCard>>(`/users/${id}/articles?page=${page}&limit=12`, {
     signal,
   });

@@ -25,7 +25,8 @@ export default function ArticlesPage() {
       <SectionTitle>Articles</SectionTitle>
       <div className={css.bar}>
         <p className={css.count} aria-live="polite">
-          {articles.total !== undefined && `${articles.total} articles`}
+          {articles.total !== undefined &&
+            `${articles.total} ${articles.total === 1 ? 'article' : 'articles'}`}
         </p>
         <Filter
           value={category}
