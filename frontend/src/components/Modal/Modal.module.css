@@ -1,0 +1,63 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-modal);
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  place-content: safe center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 500px;
+  max-width: 100%;
+  padding: 56px 32px 32px;
+  border-radius: 40px;
+  background: var(--color-surface);
+  text-align: center;
+  outline: none;
+}
+
+@media (min-width: 1440px) {
+  .modal {
+    width: 420px;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 32px;
+}
+
+.title {
+  font-size: 32px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .actions {
+    flex-direction: row;
+    gap: 26px;
+  }
+
+  .actions > * {
+    flex: 1;
+  }
+}

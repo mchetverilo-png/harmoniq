@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import toast from 'react-hot-toast';
+import { useModalStore } from '../../src/stores/modal';
 import { useUserStore } from '../../src/stores/user';
 import { server } from './server';
 
@@ -16,6 +17,7 @@ afterEach(() => {
   toast.remove();
   server.resetHandlers();
   useUserStore.setState({ user: null });
+  useModalStore.setState({ modal: null });
   localStorage.clear();
 });
 

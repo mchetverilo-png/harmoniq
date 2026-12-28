@@ -1,8 +1,10 @@
 import { Suspense } from 'react';
-import { Link, Outlet, ScrollRestoration } from 'react-router';
-import logo from '../../assets/logo.svg';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { useSession } from '../../hooks/useSession';
+import Footer from '../Footer/Footer';
+import Header from '../Header/Header';
 import { Spinner } from '../Loader/Loader';
+import Modals from '../Modals/Modals';
 import css from './Layout.module.css';
 
 export default function Layout() {
@@ -10,18 +12,14 @@ export default function Layout() {
 
   return (
     <div className={css.layout}>
-      <header className={css.header}>
-        <div className="container">
-          <Link to="/" className={css.logo}>
-            <img src={logo} width={152} height={38} alt="Harmoniq" />
-          </Link>
-        </div>
-      </header>
+      <Header />
       <main className={css.main}>
         <Suspense fallback={<Spinner />}>
           <Outlet />
         </Suspense>
       </main>
+      <Footer />
+      <Modals />
       <ScrollRestoration />
     </div>
   );
