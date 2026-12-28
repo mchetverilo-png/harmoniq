@@ -10,6 +10,7 @@ interface ProfileArticlesProps {
   load: (page: number, signal: AbortSignal) => Promise<Page<ArticleCard>>;
   /** Що показати замість порожнього списку. */
   empty: ReactNode;
+  isEditable?: boolean;
 }
 
 /** Статті однієї вкладки профілю. */
@@ -17,6 +18,7 @@ export default function ProfileArticles({
   queryKey,
   load,
   empty,
+  isEditable,
 }: ProfileArticlesProps) {
   const articles = usePages(queryKey, load);
 
@@ -29,7 +31,7 @@ export default function ProfileArticles({
       isLoading={articles.isFetchingNextPage}
       onLoad={() => void articles.fetchNextPage()}
     >
-      <ArticlesList articles={articles.items} />
+      <ArticlesList articles={articles.items} isEditable={isEditable} />
     </LoadMore>
   );
 }

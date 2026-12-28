@@ -1,9 +1,19 @@
 import type { ArticleCard } from '../../api/types';
 import { ButtonLink } from '../Button/Button';
 import ButtonAddToBookmarks from '../ButtonAddToBookmarks/ButtonAddToBookmarks';
+import Icon from '../Icon/Icon';
 import css from './ArticlesItem.module.css';
 
-export default function ArticlesItem({ article }: { article: ArticleCard }) {
+interface ArticlesItemProps {
+  article: ArticleCard;
+  /** Замість закладки кнопка редагування. */
+  isEditable?: boolean;
+}
+
+export default function ArticlesItem({
+  article,
+  isEditable = false,
+}: ArticlesItemProps) {
   const { id, title, excerpt, photoUrl, author } = article;
 
   return (
@@ -24,7 +34,18 @@ export default function ArticlesItem({ article }: { article: ArticleCard }) {
         >
           Learn more
         </ButtonLink>
-        <ButtonAddToBookmarks articleId={id} />
+        {isEditable ? (
+          <ButtonLink
+            to={`/articles/${id}/edit`}
+            variant="outline"
+            size="round"
+            aria-label={`Edit: ${title}`}
+          >
+            <Icon name="pencil" />
+          </ButtonLink>
+        ) : (
+          <ButtonAddToBookmarks articleId={id} />
+        )}
       </div>
     </article>
   );

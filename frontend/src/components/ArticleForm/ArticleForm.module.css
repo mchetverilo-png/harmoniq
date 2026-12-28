@@ -1,0 +1,53 @@
+/* форма живе і на сторінці, і в модалці, тому дивимось на її ширину */
+.form {
+  container-type: inline-size;
+
+  --field-label: 18px;
+  --field-padding: 11px 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.title {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+
+.textarea {
+  min-height: 240px;
+  height: 394px;
+  resize: vertical;
+}
+
+@container (min-width: 600px) {
+  .grid {
+    grid-template-columns: 341px minmax(0, 1fr);
+  }
+
+  .text,
+  .submit {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 1000px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 392px;
+    grid-template-rows: auto 1fr;
+  }
+
+  .photo {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .title,
+  .text,
+  .submit {
+    grid-column: 1;
+  }
+}
