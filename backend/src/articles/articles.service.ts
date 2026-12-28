@@ -86,7 +86,7 @@ export class ArticlesService {
     photo: Photo,
     author: User,
   ) {
-    return this.withPhoto(photo, (photoUrl) =>
+    return this.photos.saveWith(photo, 'articles', (photoUrl) =>
       this.articles.save(
         this.articles.create({ title, text, publishedOn, photoUrl, author }),
       ),
@@ -106,7 +106,7 @@ export class ArticlesService {
       return this.articles.save(this.articles.merge(article, changes));
     }
     const oldPhotoUrl = article.photoUrl;
-    const updated = await this.withPhoto(photo, (photoUrl) =>
+    const updated = await this.photos.saveWith(photo, 'articles', (photoUrl) =>
       this.articles.save(
         this.articles.merge(article, { ...changes, photoUrl }),
       ),
@@ -127,16 +127,5 @@ export class ArticlesService {
       throw new ForbiddenException('This is not your article');
     }
     return article;
-  }
-
-  /** Зберігає фото, а якщо запис у базу не вдався, прибирає його. */
-  private async withPhoto<T>(photo: Photo, write: (url: string) => Promise<T>) {
-    const url = await this.photos.save(photo, 'articles');
-    try {
-      return await write(url);
-    } catch (error) {
-      await this.photos.remove(url);
-      throw error;
-    }
   }
 }

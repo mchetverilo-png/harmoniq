@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -9,12 +9,15 @@ import { Private } from '../auth/private.decorator.js';
 import { CurrentUser } from '../auth/session.guard.js';
 import { ApiErrors } from '../common/api-errors.decorator.js';
 import { IdParam } from '../common/id-param.decorator.js';
+import { PhotoForm, UploadedPhoto } from '../photos/photo-upload.js';
+import type { Photo } from '../photos/photo.js';
 import {
   AuthorDto,
   AuthorsPageDto,
   AuthorsQueryDto,
   CurrentUserDto,
   toCurrentUser,
+  UpdateProfileDto,
 } from './user.dto.js';
 import { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
@@ -38,6 +41,20 @@ export class UsersController {
   @ApiOkResponse({ type: CurrentUserDto })
   me(@CurrentUser() user: User) {
     return toCurrentUser(user);
+  }
+
+  @Patch('me')
+  @Private()
+  @PhotoForm('avatar')
+  @ApiOperation({ summary: 'Change your name or photo' })
+  @ApiOkResponse({ type: CurrentUserDto })
+  @ApiErrors({ 400: 'Wrong data' })
+  async updateMe(
+    @CurrentUser() user: User,
+    @Body() { name }: UpdateProfileDto,
+    @UploadedPhoto('avatar') avatar: Photo | undefined,
+  ) {
+    return toCurrentUser(await this.users.update(user, name, avatar));
   }
 
   @Get(':id')

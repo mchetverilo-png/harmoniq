@@ -75,6 +75,12 @@
   color: var(--color-accent-dark);
 }
 
+.profile {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .avatar {
   flex-shrink: 0;
   width: 32px;

@@ -11,6 +11,7 @@ import {
   pageOf,
   server,
   signedIn,
+  watchForm,
 } from './support/server';
 
 const text = 'Breathe in. '.repeat(10).trim();
@@ -46,15 +47,13 @@ describe('Створення статті', () => {
     );
     const { user, path } = openPage('/create');
     await fill(user);
-    const calls = vi.spyOn(globalThis, 'fetch');
+    const sent = watchForm();
 
     await user.click(publish());
 
     await waitFor(() => expect(path()).toBe('/articles/article-1'));
     expect(await screen.findByText('Article published')).toBeInTheDocument();
-    const form = calls.mock.calls.find(
-      ([, options]) => options?.method === 'POST',
-    )?.[1]?.body as FormData;
+    const form = sent();
     expect(form.get('title')).toBe('My title');
     expect(form.get('text')).toBe(text);
     expect(form.get('publishedOn')).toBe(today);

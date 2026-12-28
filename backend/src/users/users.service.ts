@@ -9,6 +9,8 @@ import type { SelectQueryBuilder } from 'typeorm';
 import { Article } from '../articles/article.entity.js';
 import { SavedArticle } from '../articles/saved-article.entity.js';
 import { isDatabaseError, UNIQUE_VIOLATION } from '../database/errors.js';
+import { PhotoStorage } from '../photos/photo-storage.js';
+import type { Photo } from '../photos/photo.js';
 import { toPublicUser } from './user.dto.js';
 import type { AuthorDto, AuthorsQueryDto } from './user.dto.js';
 import { User } from './user.entity.js';
@@ -17,6 +19,7 @@ import { User } from './user.entity.js';
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly photos: PhotoStorage,
   ) {}
 
   findByEmail(email: string) {
@@ -38,6 +41,17 @@ export class UsersService {
       }
       throw error;
     }
+  }
+
+  async update(user: User, name?: string, avatar?: Photo) {
+    if (!avatar) return this.users.save({ ...user, name: name ?? user.name });
+
+    const oldUrl = user.avatarUrl;
+    const updated = await this.photos.saveWith(avatar, 'avatars', (avatarUrl) =>
+      this.users.save({ ...user, name: name ?? user.name, avatarUrl }),
+    );
+    if (oldUrl) await this.photos.remove(oldUrl);
+    return updated;
   }
 
   /** Ті, хто опублікував хоча б одну статтю. */

@@ -5,9 +5,11 @@ import type { Photo } from '../../src/photos/photo.js';
 /** Сховище для тестів: нічого нікуди не відправляє. */
 export class MemoryPhotoStorage extends PhotoStorage {
   readonly photos = new Map<string, Photo>();
+  private saved = 0;
 
   save(photo: Photo, folder: PhotoFolder) {
-    const url = `https://photos.test/${folder}/${this.photos.size + 1}.${photo.extension}`;
+    this.saved += 1;
+    const url = `https://photos.test/${folder}/${this.saved}.${photo.extension}`;
     this.photos.set(url, photo);
     return Promise.resolve(url);
   }

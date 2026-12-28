@@ -5,18 +5,15 @@ import { Spinner } from '../Loader/Loader';
 import LogoutModal from '../LogoutModal/LogoutModal';
 import ModalErrorSave from '../ModalErrorSave/ModalErrorSave';
 
-// форма з перевірками важка, а потрібна не всім
+// форми з перевірками важкі, а потрібні не всім
 const CreateArticleModal = lazy(
   () => import('../CreateArticleModal/CreateArticleModal'),
 );
 
-/** Показує модалку, яку просить стан застосунку. */
-export default function Modals() {
-  const { modal, closeModal } = useModalStore();
-  const { pathname } = useLocation();
+const UserModal = lazy(() => import('../UserModal/UserModal'));
 
-  // перехід на іншу сторінку закриває модалку
-  useEffect(() => closeModal, [pathname, closeModal]);
+function CurrentModal() {
+  const modal = useModalStore((state) => state.modal);
 
   switch (modal) {
     case 'logout':
@@ -24,12 +21,25 @@ export default function Modals() {
     case 'save-error':
       return <ModalErrorSave />;
     case 'create-article':
-      return (
-        <Suspense fallback={<Spinner />}>
-          <CreateArticleModal />
-        </Suspense>
-      );
+      return <CreateArticleModal />;
+    case 'profile':
+      return <UserModal />;
     default:
       return null;
   }
+}
+
+/** Показує модалку, яку просить стан застосунку. */
+export default function Modals() {
+  const closeModal = useModalStore((state) => state.closeModal);
+  const { pathname } = useLocation();
+
+  // перехід на іншу сторінку закриває модалку
+  useEffect(() => closeModal, [pathname, closeModal]);
+
+  return (
+    <Suspense fallback={<Spinner />}>
+      <CurrentModal />
+    </Suspense>
+  );
 }

@@ -1,6 +1,12 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  PartialType,
+  PickType,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, Max, Min } from 'class-validator';
+import { RegisterDto } from '../auth/auth.dto.js';
 import { PageDto, PageQueryDto } from '../common/page.dto.js';
 import type { User } from './user.entity.js';
 
@@ -48,6 +54,12 @@ export class CurrentUserDto extends PublicUserDto {
   @ApiProperty({ example: 'anna@example.com' })
   email: string;
 }
+
+// правила для імені й фото ті самі, що й під час реєстрації
+export class UpdateProfileDto extends PartialType(
+  PickType(RegisterDto, ['name', 'avatar']),
+  { skipNullProperties: false },
+) {}
 
 export const toPublicUser = ({ id, name, avatarUrl }: User): PublicUserDto => ({
   id,

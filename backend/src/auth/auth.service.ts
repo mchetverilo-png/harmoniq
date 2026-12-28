@@ -14,14 +14,12 @@ export class AuthService {
 
   async register({ name, email, password }: RegisterDto, avatar?: Photo) {
     const passwordHash = await hashPassword(password);
-    const avatarUrl = avatar ? await this.photos.save(avatar, 'avatars') : null;
+    const create = (avatarUrl: string | null) =>
+      this.users.create({ name, email, passwordHash, avatarUrl });
 
-    try {
-      return await this.users.create({ name, email, passwordHash, avatarUrl });
-    } catch (error) {
-      if (avatarUrl) await this.photos.remove(avatarUrl);
-      throw error;
-    }
+    return avatar
+      ? this.photos.saveWith(avatar, 'avatars', create)
+      : create(null);
   }
 
   async login({ email, password }: LoginDto) {

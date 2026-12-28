@@ -8,4 +8,19 @@ export abstract class PhotoStorage {
 
   /** Видаляє фото, якщо воно лежить у цьому сховищі. */
   abstract remove(url: string): Promise<void>;
+
+  /** Зберігає фото, а якщо запис у базу не вдався, прибирає його. */
+  async saveWith<T>(
+    photo: Photo,
+    folder: PhotoFolder,
+    write: (url: string) => Promise<T>,
+  ) {
+    const url = await this.save(photo, folder);
+    try {
+      return await write(url);
+    } catch (error) {
+      await this.remove(url);
+      throw error;
+    }
+  }
 }
