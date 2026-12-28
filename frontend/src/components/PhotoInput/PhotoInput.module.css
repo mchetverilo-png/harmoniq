@@ -1,0 +1,39 @@
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.photo:focus-within {
+  outline: 2px solid var(--color-accent-dark);
+  outline-offset: 2px;
+}
+
+.circle {
+  width: 136px;
+  height: 136px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.card {
+  aspect-ratio: 392 / 280;
+  border-radius: 16px;
+  background: var(--color-border);
+}
+
+.photo:hover {
+  background: var(--color-accent-light);
+}
+
+.preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

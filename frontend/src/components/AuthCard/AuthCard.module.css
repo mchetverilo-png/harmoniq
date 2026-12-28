@@ -8,6 +8,12 @@
   text-align: center;
 }
 
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
 .text {
   max-width: 260px;
   margin: 20px auto 0;

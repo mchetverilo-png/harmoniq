@@ -11,3 +11,6 @@ export async function fillRegister(
   await user.type(screen.getByLabelText('Create a strong password'), password);
   await user.type(screen.getByLabelText('Repeat your password'), password);
 }
+
+export const photo = (name = 'photo.png', type = 'image/png', size = 10) =>
+  new File([new Uint8Array(size)], name, { type });

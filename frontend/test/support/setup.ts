@@ -8,6 +8,8 @@ import { server } from './server';
 
 // цього немає в jsdom
 window.scrollTo = () => {};
+URL.createObjectURL = () => 'blob:photo';
+URL.revokeObjectURL = () => {};
 window.matchMedia = (media) =>
   Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList;
 
@@ -15,6 +17,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   toast.remove();
   server.resetHandlers();
   useUserStore.setState({ user: null });
