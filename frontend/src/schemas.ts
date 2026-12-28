@@ -1,0 +1,26 @@
+import * as Yup from 'yup';
+
+// межі ті самі, що й на сервері
+const email = Yup.string()
+  .trim()
+  .max(64, 'Email must be at most 64 characters')
+  .matches(/^\S+@\S+\.\S{2,}$/, 'Enter a valid email')
+  .required('Enter your email');
+
+const password = Yup.string()
+  .min(8, 'Password must be 8-64 characters')
+  .max(64, 'Password must be 8-64 characters')
+  .required('Enter a password');
+
+export const registerSchema = Yup.object({
+  name: Yup.string()
+    .trim()
+    .min(2, 'Name must be 2-32 characters')
+    .max(32, 'Name must be 2-32 characters')
+    .required('Enter your name'),
+  email,
+  password,
+  repeatPassword: Yup.string()
+    .oneOf([Yup.ref('password')], 'Passwords do not match')
+    .required('Repeat your password'),
+});

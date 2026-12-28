@@ -1,0 +1,20 @@
+.card {
+  position: relative;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 48px 32px;
+  border-radius: 40px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.text {
+  max-width: 260px;
+  margin: 20px auto 0;
+}
+
+@media (min-width: 1440px) {
+  .card {
+    max-width: 392px;
+  }
+}
