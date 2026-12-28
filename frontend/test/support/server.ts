@@ -22,3 +22,12 @@ export function signedIn() {
     ),
   );
 }
+
+/**
+ * Повертає функцію, яка дістає останню відправлену форму. Сам msw її
+ * прочитати не може: FormData з jsdom для Node.js чужа.
+ */
+export function watchForm() {
+  const fetchSpy = vi.spyOn(globalThis, 'fetch');
+  return () => fetchSpy.mock.lastCall?.[1]?.body as FormData;
+}
