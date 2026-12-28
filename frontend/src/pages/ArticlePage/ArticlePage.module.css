@@ -1,0 +1,26 @@
+.photo {
+  width: 100%;
+  margin-block: 24px;
+  border-radius: var(--radius-l);
+  background: var(--color-accent-light);
+  aspect-ratio: 1224 / 625;
+  object-fit: cover;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+}
+
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (min-width: 1440px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 393px;
+    align-items: start;
+  }
+}

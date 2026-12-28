@@ -18,6 +18,10 @@ export interface ArticleCard {
   author: PublicUser;
 }
 
+export interface Article extends ArticleCard {
+  text: string;
+}
+
 export interface Page<T> {
   items: T[];
   total: number;

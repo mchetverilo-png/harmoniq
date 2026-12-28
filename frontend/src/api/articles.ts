@@ -1,5 +1,5 @@
 import { request } from './http';
-import type { ArticleCard, Page } from './types';
+import type { Article, ArticleCard, Page } from './types';
 
 export type Category = 'popular' | 'general';
 
@@ -17,3 +17,9 @@ export const getArticles = (
     `/articles?page=${page}&limit=${limit}&category=${category}`,
     { signal },
   );
+
+export const getArticle = (id: string, signal?: AbortSignal) =>
+  request<Article>(`/articles/${id}`, { signal });
+
+export const getRecommended = (id: string, signal?: AbortSignal) =>
+  request<ArticleCard[]>(`/articles/${id}/recommended`, { signal });

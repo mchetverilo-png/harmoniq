@@ -27,7 +27,14 @@ const MAX_RETRIES = 1;
 
 export function createQueryClient() {
   return new QueryClient({
-    queryCache: new QueryCache({ onError: showError }),
+    queryCache: new QueryCache({
+      onError: (error) => {
+        // про 404 розкаже сама сторінка
+        if (!(error instanceof ApiError) || error.status !== 404) {
+          showError(error);
+        }
+      },
+    }),
     mutationCache: new MutationCache({ onError: showError }),
     defaultOptions: {
       queries: {

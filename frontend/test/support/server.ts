@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import type { ArticleCard, Author } from '../../src/api/types';
+import type { Article, ArticleCard, Author } from '../../src/api/types';
 
 export const anna = { id: 'anna', name: 'Anna', avatarUrl: null };
 
@@ -24,6 +24,11 @@ export const author = (n: number): Author => ({
   name: `Author ${n}`,
   avatarUrl: null,
   articlesCount: n,
+});
+
+export const fullArticle = (n: number, text = `Text ${n}`): Article => ({
+  ...article(n),
+  text,
 });
 
 /** Кілька однакових за формою записів: many(3, article). */
