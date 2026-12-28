@@ -57,6 +57,51 @@ describe('Чужий профіль', () => {
   });
 });
 
+describe('Підписка', () => {
+  beforeEach(() => {
+    server.use(
+      http.get('/api/users/author-5', () => HttpResponse.json(author(5))),
+      http.get('/api/users/author-5/articles', () => pageOf([])),
+    );
+  });
+
+  it('на автора можна підписатись і відписатись', async () => {
+    signedIn();
+    const calls: string[] = [];
+    const answer = ({ request }: { request: Request }) => {
+      calls.push(request.method);
+      return new HttpResponse(null, { status: 204 });
+    };
+    server.use(
+      http.post('/api/users/me/subscriptions/author-5', answer),
+      http.delete('/api/users/me/subscriptions/author-5', answer),
+    );
+    const { user } = openPage('/authors/author-5');
+    const button = await screen.findByRole('button', { name: 'Subscribe' });
+    await waitFor(() => expect(button).toBeEnabled());
+
+    await user.click(button);
+    await user.click(
+      await screen.findByRole('button', { name: 'Unsubscribe' }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Subscribe' }),
+    ).toBeEnabled();
+    expect(calls).toEqual(['POST', 'DELETE']);
+  });
+
+  it('гостю пропонує увійти', async () => {
+    const { user } = openPage('/authors/author-5');
+
+    await user.click(await screen.findByRole('button', { name: 'Subscribe' }));
+
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(
+      'Error while subscribing',
+    );
+  });
+});
+
 describe('Свій профіль', () => {
   beforeEach(() => {
     signedIn();
@@ -107,6 +152,21 @@ describe('Свій профіль', () => {
 
     await waitFor(() => expect(screen.queryByText('Title 7')).toBeNull());
     expect(screen.getByText('Title 8')).toBeVisible();
+  });
+
+  it('показує підписки, а кнопки підписки на себе немає', async () => {
+    server.use(
+      http.get('/api/users/me/subscriptions', () => pageOf([author(5)])),
+    );
+    const { user, path } = openPage('/profile');
+    await user.click(
+      await screen.findByRole('link', { name: 'Subscriptions' }),
+    );
+
+    const link = await screen.findByRole('link', { name: 'Author 5' });
+    expect(screen.queryByRole('button', { name: /subscribe/i })).toBeNull();
+    await user.click(link);
+    expect(path()).toBe('/authors/author-5');
   });
 
   it('порожні вкладки підказують, що робити', async () => {

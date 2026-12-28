@@ -1,12 +1,11 @@
 import { getAuthors } from '../../api/users';
-import AuthorsItem from '../../components/AuthorsItem/AuthorsItem';
+import AuthorsList from '../../components/AuthorsList/AuthorsList';
 import { ButtonLink } from '../../components/Button/Button';
 import EmptyList from '../../components/EmptyList/EmptyList';
 import LoadMore from '../../components/LoadMore/LoadMore';
 import SectionTitle from '../../components/SectionTitle/SectionTitle';
 import { usePages } from '../../hooks/usePages';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import css from './CreatorsPage.module.css';
 
 export default function CreatorsPage() {
   usePageTitle('Authors');
@@ -30,13 +29,7 @@ export default function CreatorsPage() {
         isLoading={authors.isFetchingNextPage}
         onLoad={() => void authors.fetchNextPage()}
       >
-        <ul className={css.list}>
-          {authors.items.map((author) => (
-            <li key={author.id}>
-              <AuthorsItem author={author} />
-            </li>
-          ))}
-        </ul>
+        <AuthorsList authors={authors.items} />
       </LoadMore>
     </section>
   );

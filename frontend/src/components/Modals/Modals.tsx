@@ -20,6 +20,13 @@ function CurrentModal() {
       return <LogoutModal />;
     case 'save-error':
       return <ModalErrorSave />;
+    case 'subscribe-error':
+      return (
+        <ModalErrorSave
+          title="Error while subscribing"
+          text="To follow this author, you need to authorize first"
+        />
+      );
     case 'create-article':
       return <CreateArticleModal />;
     case 'profile':
