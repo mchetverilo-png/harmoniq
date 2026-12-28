@@ -76,4 +76,14 @@ npm run start:dev
 
 ### Frontend
 
-Інструкцію додам разом із каркасом frontend.
+В іншому терміналі, поки працює backend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Сайт відкриється на http://localhost:5173. Запити на `/api` він пересилає на `http://localhost:3000`. Якщо backend на іншій адресі, скопіюй `.env.example` у `.env` і впиши її у `VITE_API_URL`.
+
+Перевірки ті самі: `npm run lint`, `npm test`, `npm run build`.
