@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { photo } from './support/forms';
+import { photo, writeText } from './support/forms';
 import { openPage } from './support/render';
 import {
   anna,
@@ -15,12 +15,12 @@ import {
 } from './support/server';
 
 const text = 'Breathe in. '.repeat(10).trim();
+const html = `<p><strong>${text}</strong></p>`;
 const today = new Date().toLocaleDateString('sv-SE');
 
 async function fill(user: UserEvent) {
   await user.type(await screen.findByLabelText('Title'), 'My title');
-  await user.click(screen.getByLabelText('Text'));
-  await user.paste(text);
+  writeText(html);
   await user.upload(screen.getByLabelText('Choose a photo'), photo());
 }
 
@@ -55,7 +55,7 @@ describe('Створення статті', () => {
     expect(await screen.findByText('Article published')).toBeInTheDocument();
     const form = sent();
     expect(form.get('title')).toBe('My title');
-    expect(form.get('text')).toBe(text);
+    expect(form.get('text')).toBe(html);
     expect(form.get('publishedOn')).toBe(today);
     expect(form.get('photo')).toBeInstanceOf(File);
   });
@@ -73,6 +73,40 @@ describe('Створення статті', () => {
     expect(calls).not.toHaveBeenCalled();
   });
 
+  it('кнопки форматують виділений текст', async () => {
+    const { user } = openPage('/create');
+    await screen.findByLabelText('Title');
+    const editor = writeText('<p>Some words</p>');
+    act(() => void editor.commands.selectAll());
+    const tool = (name: string) => screen.getByRole('button', { name });
+
+    await user.click(tool('Bold'));
+    expect(tool('Bold')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(tool('Italic'));
+    await user.click(tool('Bulleted list'));
+    expect(editor.getHTML()).toBe(
+      '<ul><li><p><strong><em>Some words</em></strong></p></li></ul>',
+    );
+
+    await user.click(tool('Bulleted list'));
+    await user.click(tool('Heading'));
+    vi.spyOn(window, 'prompt').mockReturnValue('example.com');
+    await user.click(tool('Link'));
+    expect(editor.getHTML()).toMatch(/^<h2><a .*href="https:\/\/example.com"/);
+  });
+
+  it('ліміт рахує без тегів', async () => {
+    const { user } = openPage('/create');
+    await screen.findByLabelText('Title');
+    writeText(`<p>${'<strong>a</strong> <em>b</em> '.repeat(20)}</p>`);
+
+    await user.click(publish());
+
+    expect(
+      await screen.findByText('Text must be 100-4000 characters'),
+    ).toBeVisible();
+  });
+
   it('після помилки сервера форма лишається заповненою', async () => {
     server.use(
       http.post('/api/articles', () =>
@@ -86,7 +120,7 @@ describe('Створення статті', () => {
 
     expect(await screen.findByText('Bad title')).toBeVisible();
     expect(screen.getByLabelText('Title')).toHaveValue('My title');
-    expect(screen.getByLabelText('Text')).toHaveValue(text);
+    expect(screen.getByLabelText('Text')).toHaveTextContent(text);
     expect(screen.getByAltText('Selected')).toBeInTheDocument();
     expect(path()).toBe('/create');
   });

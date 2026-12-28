@@ -1,6 +1,7 @@
 import { useParams } from 'react-router';
 import ArticleAside from '../../components/ArticleAside/ArticleAside';
 import LoadError from '../../components/LoadError/LoadError';
+import RichText from '../../components/RichText/RichText';
 import SectionTitle from '../../components/SectionTitle/SectionTitle';
 import { useArticle } from '../../hooks/useArticle';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -20,7 +21,7 @@ export default function ArticlePage() {
       <SectionTitle>{article.title}</SectionTitle>
       <img src={article.photoUrl} alt="" className={css.photo} />
       <div className={css.columns}>
-        <p className={css.text}>{article.text}</p>
+        <RichText html={article.text} />
         <ArticleAside article={article} />
       </div>
     </article>

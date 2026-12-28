@@ -10,6 +10,7 @@ import type { MemoryPhotoStorage } from './support/photos.js';
 import { registerUser } from './support/users.js';
 
 const text = 'a'.repeat(100);
+const html = `<p>${text}</p>`;
 
 describe('Створення, редагування і видалення статті', () => {
   let app: NestExpressApplication;
@@ -48,7 +49,7 @@ describe('Створення, редагування і видалення ст�
 
     expect(body).toMatchObject({
       title: 'Title',
-      text,
+      text: html,
       publishedOn: '2026-12-27',
       author: { id: anna.id, name: 'Anna' },
     });
@@ -79,7 +80,41 @@ describe('Створення, редагування і видалення ст�
   it('новий рядок з форми рахується як один символ', async () => {
     const lines = 'a\r\n'.repeat(1999) + 'bc';
     const { body } = await publishWithPhoto({ text: lines }).expect(201);
-    expect(body.text).toHaveLength(4000);
+    expect(body.text).toBe(`<p>${lines.replaceAll('\r\n', '<br />')}</p>`);
+  });
+
+  it('форматування лишається, а небезпечне зникає', async () => {
+    const dirty = `<h2>Title</h2><p onclick="hack()"><strong>${text}</strong>
+      <a href="https://example.com">good</a><a href="javascript:hack()">bad</a>
+      <script>hack()</script><img src="x" onerror="hack()"></p>`;
+    const { body } = await publishWithPhoto({ text: dirty }).expect(201);
+
+    expect(body.text).toContain(`<h2>Title</h2><p><strong>${text}</strong>`);
+    expect(body.text).toContain(
+      '<a href="https://example.com" target="_blank"',
+    );
+    expect(body.text).not.toMatch(/hack|script|onerror|<img/);
+    expect(body.excerpt).toMatch(/^Title a+/);
+  });
+
+  it('ліміт рахується за текстом без тегів', async () => {
+    const wrap = (length: number) =>
+      `<p><strong>${'a'.repeat(length)}</strong></p>`;
+
+    await publishWithPhoto({ text: wrap(99) }).expect(400);
+    await publishWithPhoto({ text: wrap(4000) }).expect(201);
+    await publishWithPhoto({ text: wrap(4001) }).expect(400);
+    await publishWithPhoto({
+      text: `<p>${text}</p>${'<p></p>'.repeat(6000)}`,
+    }).expect(400);
+  });
+
+  it('знаки < і & у звичайному тексті не губляться', async () => {
+    const { body } = await publishWithPhoto({
+      text: `5 < 6 & 7 > 2 ${text}`,
+    }).expect(201);
+    expect(body.text).toBe(`<p>5 &lt; 6 &amp; 7 &gt; 2 ${text}</p>`);
+    expect(body.excerpt).toMatch(/^5 < 6 & 7 > 2/);
   });
 
   it('без фото - 400, без входу - 401', async () => {
@@ -113,7 +148,7 @@ describe('Створення, редагування і видалення ст�
 
     it('змінюється лише передане поле', async () => {
       const { body } = await patch().send({ title: 'New title' }).expect(200);
-      expect(body).toMatchObject({ title: 'New title', text, photoUrl });
+      expect(body).toMatchObject({ title: 'New title', text: html, photoUrl });
       await api().get(`/api/articles/${id}`).expect(200, body);
     });
 

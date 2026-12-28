@@ -53,29 +53,6 @@ export function Field({
   );
 }
 
-export function TextareaField({
-  name,
-  label,
-  className = '',
-  ...props
-}: BaseProps & ComponentProps<'textarea'>) {
-  const { control, message, errorId } = useFieldProps(name);
-
-  return (
-    <div className={css.field}>
-      <label htmlFor={control.id} className={css.label}>
-        {label}
-      </label>
-      <textarea
-        className={`${css.control} ${className}`}
-        {...props}
-        {...control}
-      />
-      <FieldError id={errorId} text={message} />
-    </div>
-  );
-}
-
 export function PasswordField({
   name,
   label,

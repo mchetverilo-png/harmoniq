@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { toPlainText } from '../src/articles/article-text.js';
 import { Article } from '../src/articles/article.entity.js';
 import { SavedArticle } from '../src/articles/saved-article.entity.js';
 import { databaseOptions } from '../src/database/options.js';
@@ -39,8 +40,9 @@ describe('Тестові дані', () => {
     for (const { title, text } of articles) {
       expect(title.length).toBeGreaterThanOrEqual(3);
       expect(title.length).toBeLessThanOrEqual(48);
-      expect(text.length).toBeGreaterThanOrEqual(100);
-      expect(text.length).toBeLessThanOrEqual(4000);
+      const { length } = toPlainText(text);
+      expect(length).toBeGreaterThanOrEqual(100);
+      expect(length).toBeLessThanOrEqual(4000);
     }
     expect(new Set(articles.map(({ authorId }) => authorId)).size).toBe(
       await db.getRepository(User).count(),

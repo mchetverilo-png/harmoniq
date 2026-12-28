@@ -18,12 +18,6 @@
   gap: 24px;
 }
 
-.textarea {
-  min-height: 240px;
-  height: 394px;
-  resize: vertical;
-}
-
 @container (min-width: 600px) {
   .grid {
     grid-template-columns: 341px minmax(0, 1fr);

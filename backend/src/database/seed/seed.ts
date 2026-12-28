@@ -5,6 +5,7 @@ import type {
   QueryDeepPartialEntity,
   Repository,
 } from 'typeorm';
+import { toArticleHtml } from '../../articles/article-text.js';
 import { Article } from '../../articles/article.entity.js';
 import { SavedArticle } from '../../articles/saved-article.entity.js';
 import { User } from '../../users/user.entity.js';
@@ -45,7 +46,7 @@ export async function seed(db: DataSource) {
       return {
         id: idFor(`article-${number}`),
         title,
-        text: text.join('\n\n'),
+        text: toArticleHtml(text.join('\n\n')),
         photoUrl: `https://picsum.photos/seed/harmoniq-${number}/1200/800`,
         publishedOn: new Date(firstDay + ((number * 29) % 200) * day)
           .toISOString()
