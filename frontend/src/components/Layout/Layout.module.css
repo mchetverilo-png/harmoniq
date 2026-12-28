@@ -1,0 +1,18 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  padding-block: 18px;
+  background: var(--color-surface);
+}
+
+.logo {
+  display: inline-block;
+}
+
+.main {
+  flex-grow: 1;
+}
