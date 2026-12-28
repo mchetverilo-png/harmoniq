@@ -1,0 +1,31 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-loader);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  /* на швидких запитах не блимає */
+  animation: appear 150ms 200ms backwards;
+}
+
+.spinner {
+  width: 56px;
+  height: 56px;
+  border: 5px solid var(--color-accent-light);
+  border-top-color: var(--color-accent-dark);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}

@@ -1,8 +1,6 @@
-import { screen } from '@testing-library/react';
-import { useUserStore } from '../src/stores/user';
+import { screen, waitFor } from '@testing-library/react';
 import { openPage } from './support/render';
-
-const anna = { id: '1', name: 'Anna', avatarUrl: null };
+import { signedIn } from './support/server';
 
 describe('Маршрути', () => {
   it('гість з /create потрапляє на /login', async () => {
@@ -13,7 +11,7 @@ describe('Маршрути', () => {
   });
 
   it('користувач бачить сторінку створення статті', async () => {
-    useUserStore.getState().setUser(anna);
+    signedIn();
     openPage('/create');
 
     expect(
@@ -24,11 +22,10 @@ describe('Маршрути', () => {
   it.each(['/login', '/register', '/photo'])(
     'користувача з %s повертає на головну',
     async (address) => {
-      useUserStore.getState().setUser(anna);
+      signedIn();
       const { path } = openPage(address);
 
-      await screen.findByRole('heading', { level: 1 });
-      expect(path()).toBe('/');
+      await waitFor(() => expect(path()).toBe('/'));
     },
   );
 

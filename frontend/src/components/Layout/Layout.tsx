@@ -1,9 +1,13 @@
 import { Suspense } from 'react';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
 import logo from '../../assets/logo.svg';
+import { useSession } from '../../hooks/useSession';
+import { Spinner } from '../Loader/Loader';
 import css from './Layout.module.css';
 
 export default function Layout() {
+  useSession();
+
   return (
     <div className={css.layout}>
       <header className={css.header}>
@@ -14,7 +18,7 @@ export default function Layout() {
         </div>
       </header>
       <main className={css.main}>
-        <Suspense>
+        <Suspense fallback={<Spinner />}>
           <Outlet />
         </Suspense>
       </main>
