@@ -1,0 +1,24 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 16px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--color-accent-dark);
+  font-weight: 600;
+}
+
+.link svg {
+  transition: translate var(--transition);
+}
+
+.link:hover svg {
+  translate: 3px -3px;
+}
