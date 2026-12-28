@@ -46,6 +46,7 @@ export function pageOf<T>(all: T[], request?: Request) {
 /** Відповіді за замовчуванням: гість на порожньому сайті. */
 export const server = setupServer(
   http.get('/api/users/me', () => apiError(401, 'Log in first')),
+  http.get('/api/users/me/saved/ids', () => HttpResponse.json([])),
   http.get('/api/articles', () => pageOf([])),
   http.get('/api/users', () => pageOf([])),
 );

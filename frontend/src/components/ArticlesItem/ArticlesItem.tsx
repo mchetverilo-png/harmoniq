@@ -1,5 +1,6 @@
 import type { ArticleCard } from '../../api/types';
 import { ButtonLink } from '../Button/Button';
+import ButtonAddToBookmarks from '../ButtonAddToBookmarks/ButtonAddToBookmarks';
 import css from './ArticlesItem.module.css';
 
 export default function ArticlesItem({ article }: { article: ArticleCard }) {
@@ -23,6 +24,7 @@ export default function ArticlesItem({ article }: { article: ArticleCard }) {
         >
           Learn more
         </ButtonLink>
+        <ButtonAddToBookmarks articleId={id} />
       </div>
     </article>
   );
