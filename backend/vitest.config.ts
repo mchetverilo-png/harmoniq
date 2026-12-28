@@ -14,6 +14,8 @@ export default defineConfig({
     },
     include: ['test/**/*.spec.ts'],
     coverage: {
+      // нижче цієї межі CI не пропустить
+      thresholds: { lines: 70, statements: 70, functions: 70 },
       include: ['src/**/*.ts'],
       exclude: [
         'src/main.ts',
