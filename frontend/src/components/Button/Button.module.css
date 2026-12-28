@@ -14,8 +14,13 @@
     color var(--transition);
 }
 
-.m {
+.s {
   padding: 8px 16px;
+  font-size: 16px;
+}
+
+.m {
+  padding: 11px 16px;
   font-size: 16px;
 }
 

@@ -1,0 +1,12 @@
+.avatar {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  object-fit: cover;
+}
+
+.letter {
+  fill: var(--color-page);
+  font-size: 18px;
+  font-weight: 600;
+}
