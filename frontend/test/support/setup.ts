@@ -8,6 +8,7 @@ import { server } from './server';
 
 // цього немає в jsdom
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
 URL.createObjectURL = () => 'blob:photo';
 URL.revokeObjectURL = () => {};
 window.matchMedia = (media) =>
