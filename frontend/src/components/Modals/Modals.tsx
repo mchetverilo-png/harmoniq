@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { useModalStore } from '../../stores/modal';
 import LogoutModal from '../LogoutModal/LogoutModal';
+import ModalErrorSave from '../ModalErrorSave/ModalErrorSave';
 
 /** Показує модалку, яку просить стан застосунку. */
 export default function Modals() {
@@ -14,6 +15,8 @@ export default function Modals() {
   switch (modal) {
     case 'logout':
       return <LogoutModal />;
+    case 'save-error':
+      return <ModalErrorSave />;
     default:
       return null;
   }
