@@ -1,0 +1,96 @@
+.hero {
+  /* фото в макеті майже впритул до шапки */
+  margin-top: -32px;
+}
+
+.content {
+  /* форма фото вирізана в самому файлі */
+  background: url('../../assets/hero.webp') top center / 100% auto no-repeat;
+  /* місце під фото: у нього сторони 744 на 664 */
+  padding-top: calc(100% * 664 / 744);
+}
+
+.title {
+  color: var(--color-accent-dark);
+  font-size: clamp(24px, 9.1vw - 1px, 64px);
+  font-weight: 700;
+}
+
+.title em {
+  font-family: var(--font-accent);
+  font-style: normal;
+}
+
+.ending {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    margin-top: -24px;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 383px;
+    padding: 0;
+    background-position: top right;
+    background-size: 430px auto;
+  }
+
+  .title {
+    max-width: 380px;
+    font-size: 40px;
+  }
+
+  .actions {
+    width: 249px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .hero {
+    margin-top: 0;
+  }
+
+  .content {
+    justify-content: flex-start;
+    min-height: 563px;
+    background-image: url('../../assets/hero-wide.webp');
+    background-size: 806px auto;
+  }
+
+  .title {
+    max-width: 520px;
+    font-size: 91px;
+    line-height: 92px;
+  }
+
+  .ending {
+    white-space: normal;
+  }
+
+  .title em {
+    font-size: 92px;
+    line-height: 1;
+  }
+
+  .actions {
+    flex-direction: row;
+    width: auto;
+    margin-top: 56px;
+  }
+
+  .actions > * {
+    width: 184px;
+  }
+}

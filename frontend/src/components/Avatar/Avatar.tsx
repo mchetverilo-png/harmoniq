@@ -21,7 +21,7 @@ export default function Avatar({ user, className = '' }: AvatarProps) {
   return (
     <svg
       viewBox="0 0 40 40"
-      className={`${css.avatar} ${className}`}
+      className={`${css.avatar} ${css.initial} ${className}`}
       aria-hidden="true"
     >
       <text x="20" y="26" textAnchor="middle" className={css.letter}>

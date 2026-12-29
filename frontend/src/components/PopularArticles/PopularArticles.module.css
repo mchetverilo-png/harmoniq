@@ -1,0 +1,6 @@
+/* четверта картка потрібна лише сітці з двох колонок */
+@media (min-width: 1440px) {
+  .list > :nth-child(4) {
+    display: none;
+  }
+}

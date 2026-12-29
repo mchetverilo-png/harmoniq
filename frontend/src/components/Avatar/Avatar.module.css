@@ -1,8 +1,12 @@
 .avatar {
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-surface);
   object-fit: cover;
+}
+
+.initial {
+  background: var(--color-accent);
 }
 
 .letter {

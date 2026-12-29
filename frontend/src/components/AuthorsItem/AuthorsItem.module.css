@@ -1,0 +1,28 @@
+.author {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transition: color var(--transition);
+}
+
+.author:hover {
+  color: var(--color-accent);
+}
+
+.photo {
+  width: 100%;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .author {
+    font-size: 24px;
+  }
+}
