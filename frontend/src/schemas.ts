@@ -24,3 +24,5 @@ export const registerSchema = Yup.object({
     .oneOf([Yup.ref('password')], 'Passwords do not match')
     .required('Repeat your password'),
 });
+
+export const loginSchema = Yup.object({ email, password });

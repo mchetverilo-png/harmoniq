@@ -20,7 +20,7 @@ export default function AuthCard({
   children,
 }: AuthCardProps) {
   return (
-    <section className="container">
+    <section className={`container ${css.page}`}>
       <div className={css.card}>
         {closeTo && (
           <Link to={closeTo} className={css.close} aria-label="Close">
