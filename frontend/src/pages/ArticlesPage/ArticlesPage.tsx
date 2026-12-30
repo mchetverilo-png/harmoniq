@@ -1,57 +1,83 @@
-import { useSearchParams } from 'react-router';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import type { Category } from '../../api/articles';
 import { getArticles } from '../../api/articles';
 import ArticlesList from '../../components/ArticlesList/ArticlesList';
 import { ButtonLink } from '../../components/Button/Button';
 import EmptyList from '../../components/EmptyList/EmptyList';
 import Filter from '../../components/Filter/Filter';
-import LoadMore from '../../components/LoadMore/LoadMore';
+import LoadError from '../../components/LoadError/LoadError';
+import Pagination from '../../components/Pagination/Pagination';
 import SectionTitle from '../../components/SectionTitle/SectionTitle';
-import { usePages } from '../../hooks/usePages';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import css from './ArticlesPage.module.css';
 
+/** Фільтр і сторінка живуть в адресі, а те, що стоїть спершу, не пишемо. */
+function linkTo(category: Category, page = 1) {
+  const params = new URLSearchParams();
+  if (category === 'general') params.set('filter', 'all');
+  if (page > 1) params.set('page', String(page));
+  return `/articles${params.size > 0 ? `?${params.toString()}` : ''}`;
+}
+
+/** Номер з адреси. Замість нісенітниці перша сторінка. */
+function readPage(value: string | null) {
+  const page = Number(value);
+  return Number.isInteger(page) && page >= 1 && page <= 100_000 ? page : 1;
+}
+
 export default function ArticlesPage() {
   usePageTitle('Articles');
-  // фільтр в адресі: переживає оновлення сторінки і кнопку "Назад"
-  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const category = params.get('filter') === 'all' ? 'general' : 'popular';
+  const page = readPage(params.get('page'));
 
-  const articles = usePages(['articles', 'list', category], (page, signal) =>
-    getArticles({ page, category }, signal),
-  );
+  const { data, error, isPlaceholderData, refetch } = useQuery({
+    queryKey: ['articles', 'list', category, page],
+    queryFn: ({ signal }) => getArticles({ page, category }, signal),
+    // поки вантажиться наступна сторінка, видно попередню
+    placeholderData: keepPreviousData,
+  });
+  if (error && !data) {
+    return <LoadError error={error} onRetry={() => void refetch()} />;
+  }
+  const pages = data && Math.ceil(data.total / data.limit);
+
+  // наприклад, статтю з останньої сторінки видалили
+  if (pages && page > pages && !isPlaceholderData) {
+    return <Navigate to={linkTo(category, pages)} replace />;
+  }
 
   return (
     <section className="container">
       <SectionTitle>Articles</SectionTitle>
       <div className={css.bar}>
         <p className={css.count} aria-live="polite">
-          {articles.total !== undefined &&
-            `${articles.total} ${articles.total === 1 ? 'article' : 'articles'}`}
+          {data && `${data.total} ${data.total === 1 ? 'article' : 'articles'}`}
         </p>
         <Filter
           value={category}
           onChange={(value) =>
-            setParams(value === 'general' ? { filter: 'all' } : {}, {
-              preventScrollReset: true,
-            })
+            void navigate(linkTo(value), { preventScrollReset: true })
           }
         />
       </div>
-      {articles.total === 0 && (
+      {data?.total === 0 && (
         <EmptyList text="Be the first who creates an article">
           <ButtonLink to="/create" variant="outline" size="s">
             Create an article
           </ButtonLink>
         </EmptyList>
       )}
-      <LoadMore
-        count={articles.items.length}
-        hasMore={articles.hasNextPage}
-        isLoading={articles.isFetchingNextPage}
-        onLoad={() => void articles.fetchNextPage()}
-      >
-        <ArticlesList articles={articles.items} />
-      </LoadMore>
+      {data && <ArticlesList articles={data.items} />}
+      {pages !== undefined && (
+        <Pagination
+          page={page}
+          pages={pages}
+          linkTo={(n) => linkTo(category, n)}
+        />
+      )}
     </section>
   );
 }

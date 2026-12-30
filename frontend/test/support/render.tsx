@@ -21,5 +21,6 @@ export function openPage(path: string) {
   return {
     user: userEvent.setup(),
     path: () => router.state.location.pathname,
+    search: () => router.state.location.search,
   };
 }
