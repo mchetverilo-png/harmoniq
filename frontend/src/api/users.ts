@@ -5,6 +5,13 @@ import type { ArticleCard, Author, Page } from './types';
 export const getCurrentUser = (signal?: AbortSignal) =>
   request<User>('/users/me', { signal });
 
+export function updateProfile(name: string, avatar: File | null) {
+  const body = new FormData();
+  body.append('name', name);
+  if (avatar) body.append('avatar', avatar);
+  return request<User>('/users/me', { method: 'PATCH', body });
+}
+
 interface AuthorsQuery {
   page?: number;
   limit?: number;

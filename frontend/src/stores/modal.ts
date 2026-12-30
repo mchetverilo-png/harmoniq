@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-type ModalName = 'logout' | 'save-error' | 'create-article';
+type ModalName = 'logout' | 'save-error' | 'create-article' | 'profile';
 
 interface ModalState {
   modal: ModalName | null;

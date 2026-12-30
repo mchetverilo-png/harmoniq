@@ -19,6 +19,8 @@ export const article = (n: number): ArticleCard => ({
   author: { id: `author-${n}`, name: `Author ${n}`, avatarUrl: null },
 });
 
+export const me = { ...anna, email: 'anna@example.com' };
+
 export const author = (n: number): Author => ({
   id: `author-${n}`,
   name: `Author ${n}`,
@@ -58,11 +60,7 @@ export const server = setupServer(
 
 /** Сервер впізнає Анну, а сайт пам'ятає її з минулого разу. */
 export function signedIn() {
-  server.use(
-    http.get('/api/users/me', () =>
-      HttpResponse.json({ ...anna, email: 'anna@example.com' }),
-    ),
-  );
+  server.use(http.get('/api/users/me', () => HttpResponse.json(me)));
 }
 
 /**
@@ -71,5 +69,8 @@ export function signedIn() {
  */
 export function watchForm() {
   const fetchSpy = vi.spyOn(globalThis, 'fetch');
-  return () => fetchSpy.mock.lastCall?.[1]?.body as FormData;
+  return () =>
+    fetchSpy.mock.calls
+      .map(([, options]) => options?.body)
+      .findLast((body) => body instanceof FormData)!;
 }

@@ -75,8 +75,15 @@ export default function Header() {
           <div className={css.menuAction}>{action}</div>
           {user && (
             <div className={css.user}>
-              <Avatar user={user} className={css.avatar} />
-              <span className={css.name}>{user.name}</span>
+              <button
+                type="button"
+                className={css.profile}
+                aria-label={`Edit profile: ${user.name}`}
+                onClick={() => openModal('profile')}
+              >
+                <Avatar user={user} className={css.avatar} />
+                <span className={css.name}>{user.name}</span>
+              </button>
               <button
                 type="button"
                 className={css.exit}

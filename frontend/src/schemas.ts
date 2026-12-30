@@ -12,12 +12,16 @@ const password = Yup.string()
   .max(64, 'Password must be 8-64 characters')
   .required('Enter a password');
 
+const name = Yup.string()
+  .trim()
+  .min(2, 'Name must be 2-32 characters')
+  .max(32, 'Name must be 2-32 characters')
+  .required('Enter your name');
+
+export const profileSchema = Yup.object({ name });
+
 export const registerSchema = Yup.object({
-  name: Yup.string()
-    .trim()
-    .min(2, 'Name must be 2-32 characters')
-    .max(32, 'Name must be 2-32 characters')
-    .required('Enter your name'),
+  name,
   email,
   password,
   repeatPassword: Yup.string()
