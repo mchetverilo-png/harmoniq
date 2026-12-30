@@ -1,0 +1,10 @@
+.modal.modal {
+  width: 640px;
+  padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+  .modal.modal {
+    padding-inline: 32px;
+  }
+}

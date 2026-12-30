@@ -29,6 +29,12 @@
   font-size: 18px;
 }
 
+.round {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
 .filled {
   background: var(--color-accent);
   color: var(--color-page);

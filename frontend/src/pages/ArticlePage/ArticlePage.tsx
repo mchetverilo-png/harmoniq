@@ -1,22 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
-import { getArticle } from '../../api/articles';
 import ArticleAside from '../../components/ArticleAside/ArticleAside';
 import LoadError from '../../components/LoadError/LoadError';
 import SectionTitle from '../../components/SectionTitle/SectionTitle';
+import { useArticle } from '../../hooks/useArticle';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import css from './ArticlePage.module.css';
 
 export default function ArticlePage() {
   const { id = '' } = useParams();
-  const {
-    data: article,
-    error,
-    refetch,
-  } = useQuery({
-    queryKey: ['articles', 'one', id],
-    queryFn: ({ signal }) => getArticle(id, signal),
-  });
+  const { data: article, error, refetch } = useArticle(id);
   usePageTitle(article?.title);
 
   if (!article) {

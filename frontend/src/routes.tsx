@@ -11,6 +11,9 @@ const CreateArticlePage = lazy(
   () => import('./pages/CreateArticlePage/CreateArticlePage'),
 );
 const CreatorsPage = lazy(() => import('./pages/CreatorsPage/CreatorsPage'));
+const EditArticlePage = lazy(
+  () => import('./pages/EditArticlePage/EditArticlePage'),
+);
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage/LoginPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage/NotFoundPage'));
@@ -33,6 +36,7 @@ export const routes: RouteObject[] = [
         element: <PrivateRoute />,
         children: [
           { path: '/create', element: <CreateArticlePage /> },
+          { path: '/articles/:id/edit', element: <EditArticlePage /> },
           { path: '/profile', element: <AuthorPage /> },
         ],
       },

@@ -25,4 +25,22 @@ export const registerSchema = Yup.object({
     .required('Repeat your password'),
 });
 
+export const articleSchema = Yup.object({
+  title: Yup.string()
+    .trim()
+    .min(3, 'Title must be 3-48 characters')
+    .max(48, 'Title must be 3-48 characters')
+    .required('Enter the title'),
+  publishedOn: Yup.string()
+    .matches(/^[12]\d{3}-\d{2}-\d{2}$/, 'Enter a real date')
+    .required('Choose the date'),
+  text: Yup.string()
+    .trim()
+    .min(100, 'Text must be 100-4000 characters')
+    .max(4000, 'Text must be 100-4000 characters')
+    .required('Enter the text'),
+});
+
+export type ArticleValues = Yup.InferType<typeof articleSchema>;
+
 export const loginSchema = Yup.object({ email, password });

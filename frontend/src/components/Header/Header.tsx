@@ -4,7 +4,7 @@ import logo from '../../assets/logo.svg';
 import { useModalStore } from '../../stores/modal';
 import { useUserStore } from '../../stores/user';
 import Avatar from '../Avatar/Avatar';
-import { ButtonLink } from '../Button/Button';
+import { Button, ButtonLink } from '../Button/Button';
 import Icon from '../Icon/Icon';
 import css from './Header.module.css';
 
@@ -23,7 +23,7 @@ const userLinks = [
 export default function Header() {
   const user = useUserStore((state) => state.user);
   const openModal = useModalStore((state) => state.openModal);
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
   const [menuKey, setMenuKey] = useState<string | null>(null);
   // меню відкрите лише на тій сторінці, де його відкрили
   const isMenuOpen = menuKey === key;
@@ -37,11 +37,18 @@ export default function Header() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
-  const action = user ? (
-    <ButtonLink to="/create">Create an article</ButtonLink>
-  ) : (
-    <ButtonLink to="/register">Join now</ButtonLink>
-  );
+  let action = <ButtonLink to="/register">Join now</ButtonLink>;
+  if (user) {
+    // на /create така сама форма вже на сторінці
+    action = (
+      <Button
+        disabled={pathname === '/create'}
+        onClick={() => openModal('create-article')}
+      >
+        Create an article
+      </Button>
+    );
+  }
 
   return (
     <header className={css.header}>

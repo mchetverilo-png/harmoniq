@@ -88,6 +88,7 @@ export default function AuthorPage() {
       ) : (
         <ProfileArticles
           key={id}
+          isEditable={isOwn}
           queryKey={['articles', 'author', id]}
           load={(page, signal) => getAuthorArticles(id, page, signal)}
           empty={

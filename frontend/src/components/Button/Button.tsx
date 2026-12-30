@@ -5,7 +5,7 @@ import css from './Button.module.css';
 interface Look {
   /** outline - без заливки, лише з рамкою */
   variant?: 'filled' | 'outline';
-  size?: 's' | 'm' | 'l';
+  size?: 's' | 'm' | 'l' | 'round';
 }
 
 const classes = ({ variant = 'filled', size = 'm' }: Look, extra = '') =>
