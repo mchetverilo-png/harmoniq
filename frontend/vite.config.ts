@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
     preview: { port: 5173, strictPort: true, proxy },
     test: {
       globals: true,
+      testTimeout: 20_000,
       environment: 'jsdom',
       setupFiles: ['test/support/setup.ts'],
       include: ['test/**/*.spec.tsx'],

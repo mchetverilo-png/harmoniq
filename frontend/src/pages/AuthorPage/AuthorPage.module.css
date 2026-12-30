@@ -1,0 +1,53 @@
+.author {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+h1 + .author {
+  margin-top: 24px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 96px;
+}
+
+.info {
+  min-width: 0;
+}
+
+.count {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.tab {
+  padding-block: 8px;
+  border-bottom: 1px solid transparent;
+  font-weight: 600;
+  transition:
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.tab:hover {
+  color: var(--color-accent-dark);
+}
+
+.tab[aria-current] {
+  border-color: currentColor;
+}
+
+@media (min-width: 768px) {
+  .avatar {
+    width: 137px;
+  }
+}

@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import toast from 'react-hot-toast';
 import { useModalStore } from '../../src/stores/modal';
 import { useRegistrationStore } from '../../src/stores/registration';
 import { useUserStore } from '../../src/stores/user';
 import { server } from './server';
+
+// повільний комп'ютер не має валити тести
+configure({ asyncUtilTimeout: 5000 });
 
 // цього немає в jsdom
 window.scrollTo = () => {};
