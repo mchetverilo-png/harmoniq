@@ -11,8 +11,9 @@ import { photoProblem } from '../../photo';
 import type { ArticleValues } from '../../schemas';
 import { articleSchema } from '../../schemas';
 import { Button } from '../Button/Button';
-import { Field, TextareaField } from '../Field/Field';
+import { Field } from '../Field/Field';
 import PhotoInput from '../PhotoInput/PhotoInput';
+import RichTextField from '../RichTextField/RichTextField';
 import css from './ArticleForm.module.css';
 
 /** Сьогодні за годинником користувача, yyyy-mm-dd. */
@@ -101,12 +102,7 @@ export default function ArticleForm({ article, onEdit }: ArticleFormProps) {
             <Field name="publishedOn" type="date" label="Publication date" />
           </div>
           <div className={css.text}>
-            <TextareaField
-              name="text"
-              label="Text"
-              placeholder="Enter a text"
-              className={css.textarea}
-            />
+            <RichTextField name="text" label="Text" onEdit={onEdit} />
           </div>
           <Button type="submit" className={css.submit} disabled={isPending}>
             {article ? 'Save changes' : 'Publish Article'}

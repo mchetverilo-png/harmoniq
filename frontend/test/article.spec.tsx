@@ -10,7 +10,7 @@ describe('Сторінка статті', () => {
         HttpResponse.json(
           fullArticle(
             Number(String(params.id).split('-')[1]),
-            'First line\n\nSecond line',
+            '<p>First line</p><h2>Second line</h2>',
           ),
         ),
       ),
@@ -26,10 +26,8 @@ describe('Сторінка статті', () => {
     expect(
       await screen.findByRole('heading', { name: 'Title 1' }),
     ).toBeVisible();
-    // переноси рядків лишаються в тексті, показує їх white-space
-    expect(screen.getByText(/First line/).textContent).toBe(
-      'First line\n\nSecond line',
-    );
+    expect(screen.getByText('First line')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Second line' })).toBeVisible();
     expect(screen.getByText('27.12.2026')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Author 1' })).toHaveAttribute(
       'href',

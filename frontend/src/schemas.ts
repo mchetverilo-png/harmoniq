@@ -1,4 +1,5 @@
 import * as Yup from 'yup';
+import { plainText } from './plainText';
 
 // межі ті самі, що й на сервері
 const email = Yup.string()
@@ -38,11 +39,13 @@ export const articleSchema = Yup.object({
   publishedOn: Yup.string()
     .matches(/^[12]\d{3}-\d{2}-\d{2}$/, 'Enter a real date')
     .required('Choose the date'),
+  // у полі HTML, а ліміт стосується самого тексту
   text: Yup.string()
-    .trim()
-    .min(100, 'Text must be 100-4000 characters')
-    .max(4000, 'Text must be 100-4000 characters')
-    .required('Enter the text'),
+    .required('Enter the text')
+    .test('length', 'Text must be 100-4000 characters', (html) => {
+      const { length } = plainText(html);
+      return length >= 100 && length <= 4000;
+    }),
 });
 
 export type ArticleValues = Yup.InferType<typeof articleSchema>;

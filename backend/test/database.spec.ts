@@ -53,4 +53,32 @@ describe('База даних', () => {
     await db.getRepository(Article).delete(article.id);
     expect(await saved.count()).toBe(0);
   });
+
+  it('старі тексти стають абзацами і повертаються назад', async () => {
+    const text = 'One & <two>\nthree\n\nFour';
+    const { id: authorId } = await db.getRepository(User).save({
+      name: 'Oleh',
+      email: 'oleh@example.com',
+      passwordHash: 'hash',
+    });
+    const articles = db.getRepository(Article);
+    await db.undoLastMigration();
+    const { id } = await articles.save({
+      title: 'Old',
+      text,
+      photoUrl: 'https://example.com/1.jpg',
+      publishedOn: '2026-12-27',
+      authorId,
+    });
+
+    await db.runMigrations();
+    expect(await articles.findOneBy({ id })).toHaveProperty(
+      'text',
+      '<p>One &amp; &lt;two&gt;<br />three</p><p>Four</p>',
+    );
+
+    await db.undoLastMigration();
+    expect(await articles.findOneBy({ id })).toHaveProperty('text', text);
+    await db.runMigrations();
+  });
 });

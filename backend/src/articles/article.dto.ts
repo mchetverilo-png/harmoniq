@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsEmpty,
   IsIn,
@@ -6,10 +7,12 @@ import {
   IsString,
   Length,
   Matches,
+  ValidateBy,
 } from 'class-validator';
 import { CleanText } from '../common/clean-text.decorator.js';
 import { PageDto, PageQueryDto } from '../common/page.dto.js';
 import { PublicUserDto, toPublicUser } from '../users/user.dto.js';
+import { toArticleHtml, toPlainText } from './article-text.js';
 import type { Article } from './article.entity.js';
 
 export const categories = [
@@ -68,7 +71,7 @@ export class ArticleCardDto {
 }
 
 export class ArticleDto extends ArticleCardDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'Safe HTML' })
   text: string;
 }
 
@@ -76,6 +79,26 @@ export class ArticlesPageDto extends PageDto<ArticleCardDto> {
   @ApiProperty({ type: [ArticleCardDto] })
   items: ArticleCardDto[];
 }
+
+const TEXT_MESSAGE = 'Text must be 100-4000 characters';
+// теги в ліміт тексту не входять, але й нескінченними бути не можуть
+const MAX_HTML_LENGTH = 40_000;
+
+/** Довжину рахуємо за тим, що побачить читач. */
+const IsArticleText = () =>
+  ValidateBy({
+    name: 'isArticleText',
+    validator: {
+      validate: (value: unknown) => {
+        if (typeof value !== 'string') return false;
+        const { length } = toPlainText(value);
+        return (
+          length >= 100 && length <= 4000 && value.length <= MAX_HTML_LENGTH
+        );
+      },
+      defaultMessage: () => TEXT_MESSAGE,
+    },
+  });
 
 const DATE_MESSAGE = 'Date must be a real date in the format yyyy-mm-dd';
 
@@ -86,10 +109,14 @@ export class CreateArticleDto {
   @IsString({ message: 'Title must be 3-48 characters' })
   title: string;
 
-  @ApiProperty({ minLength: 100, maxLength: 4000 })
-  @CleanText()
-  @Length(100, 4000, { message: 'Text must be 100-4000 characters' })
-  @IsString({ message: 'Text must be 100-4000 characters' })
+  @ApiProperty({
+    description:
+      '100-4000 characters without tags. Plain text or HTML with p, br, h2, h3, strong, em, ul, ol, li and a, everything else is removed',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? toArticleHtml(value) : value,
+  )
+  @IsArticleText()
   text: string;
 
   @ApiProperty({ format: 'date', example: '2026-12-27' })
@@ -114,8 +141,8 @@ export class UpdateArticleDto extends PartialType(CreateArticleDto, {
 
 const EXCERPT_LENGTH = 160;
 
-function excerptOf(text: string) {
-  const line = text.replace(/\s+/g, ' ');
+function excerptOf(html: string) {
+  const line = toPlainText(html).replace(/\s+/g, ' ');
   if (line.length <= EXCERPT_LENGTH) return line;
   // обрізаємо по останньому цілому слову
   const cut = line.slice(0, EXCERPT_LENGTH + 1).replace(/\s\S*$/, '');
