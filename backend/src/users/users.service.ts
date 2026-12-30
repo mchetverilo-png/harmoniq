@@ -11,6 +11,8 @@ import { SavedArticle } from '../articles/saved-article.entity.js';
 import { isDatabaseError, UNIQUE_VIOLATION } from '../database/errors.js';
 import { PhotoStorage } from '../photos/photo-storage.js';
 import type { Photo } from '../photos/photo.js';
+import type { PageQueryDto } from '../common/page.dto.js';
+import { Subscription } from './subscription.entity.js';
 import { toPublicUser } from './user.dto.js';
 import type { AuthorDto, AuthorsQueryDto } from './user.dto.js';
 import { User } from './user.entity.js';
@@ -79,17 +81,22 @@ export class UsersService {
         )
         .orderBy('saves', 'DESC');
     }
-    query
-      .addOrderBy('author.name')
-      .addOrderBy('author.id')
-      .offset((page - 1) * limit)
-      .limit(limit);
+    query.addOrderBy('author.name').addOrderBy('author.id');
+    return this.toPage(query, { page, limit });
+  }
 
-    const [items, total] = await Promise.all([
-      this.toAuthors(query),
-      query.getCount(),
-    ]);
-    return { items, total, page, limit };
+  /** Спершу ті, на кого підписались останніми. */
+  listSubscriptions(subscriberId: string, page: PageQueryDto) {
+    const query = this.authors()
+      .innerJoin(
+        Subscription,
+        'subscription',
+        'subscription.author_id = author.id AND subscription.subscriber_id = :subscriberId',
+        { subscriberId },
+      )
+      .orderBy('subscription.created_at', 'DESC')
+      .addOrderBy('author.id');
+    return this.toPage(query, page);
   }
 
   async findAuthor(id: string) {
@@ -109,6 +116,18 @@ export class UsersService {
             .where('article.author_id = author.id'),
         'articles_count',
       );
+  }
+
+  private async toPage(
+    query: SelectQueryBuilder<User>,
+    { page, limit }: PageQueryDto,
+  ) {
+    query.offset((page - 1) * limit).limit(limit);
+    const [items, total] = await Promise.all([
+      this.toAuthors(query),
+      query.getCount(),
+    ]);
+    return { items, total, page, limit };
   }
 
   private async toAuthors(query: SelectQueryBuilder<User>) {

@@ -1,7 +1,16 @@
-import { useBookmark } from '../../hooks/useBookmark';
+import { getSavedIds, saveArticle, unsaveArticle } from '../../api/saved';
+import { useToggle } from '../../hooks/useToggle';
 import { Button } from '../Button/Button';
 import Icon from '../Icon/Icon';
 import css from './ButtonAddToBookmarks.module.css';
+
+const bookmarks = {
+  name: 'saved',
+  getIds: getSavedIds,
+  add: saveArticle,
+  remove: unsaveArticle,
+  guestModal: 'save-error',
+} as const;
 
 interface ButtonAddToBookmarksProps {
   articleId: string;
@@ -13,7 +22,12 @@ export default function ButtonAddToBookmarks({
   articleId,
   look = 'round',
 }: ButtonAddToBookmarksProps) {
-  const { isSaved, isPending, isDisabled, toggle } = useBookmark(articleId);
+  const {
+    isOn: isSaved,
+    isPending,
+    isDisabled,
+    toggle,
+  } = useToggle(articleId, bookmarks);
   const icon = isPending ? (
     <span className={css.spinner} />
   ) : (

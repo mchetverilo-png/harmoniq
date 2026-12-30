@@ -1,5 +1,6 @@
 .author {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 24px;
   margin-bottom: 32px;
@@ -15,6 +16,8 @@ h1 + .author {
 }
 
 .info {
+  /* на телефоні займає весь рядок, кнопка йде нижче */
+  flex: 1 0 calc(100% - 120px);
   min-width: 0;
 }
 
@@ -25,12 +28,14 @@ h1 + .author {
 
 .tabs {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   margin-bottom: 24px;
 }
 
 .tab {
   padding-block: 8px;
+  font-size: 14px;
   border-bottom: 1px solid transparent;
   font-weight: 600;
   transition:
@@ -49,5 +54,17 @@ h1 + .author {
 @media (min-width: 768px) {
   .avatar {
     width: 137px;
+  }
+
+  .info {
+    flex: 1 0 0;
+  }
+
+  .tabs {
+    gap: 24px;
+  }
+
+  .tab {
+    font-size: 16px;
   }
 }

@@ -23,7 +23,7 @@ describe('База даних', () => {
     expect(await db.query(tables)).toEqual([]);
 
     await db.runMigrations();
-    expect(await db.query(tables)).toHaveLength(4);
+    expect(await db.query(tables)).toHaveLength(5);
   });
 
   it('таблиці збігаються з описом у коді', async () => {
